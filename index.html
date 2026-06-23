@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FETEC Scratch 2026 | Plataforma</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome para ícones premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        scratch: {
+                            orange: '#FF8C1A',
+                            orangeHover: '#E57B10',
+                            blue: '#4D9FFF',
+                            blueDark: '#1E293B',
+                            lightBg: '#F5F7FA',
+                            adminBlue: '#2563EB',
+                        }
+                    },
+                    boxShadow: {
+                        'premium': '0 10px 30px -10px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.02)',
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.04)',
+                        'glow': '0 0 20px rgba(255, 140, 26, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-slate-800 dark:text-slate-100 overflow-x-hidden transition-colors duration-300">
+
+    <!-- NOTIFICAÇÃO FLUTUANTE CUSTOMIZADA -->
+    <div id="customToast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-950 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-2xl flex items-center gap-3 shadow-2xl border border-white/10">
+            <span id="toastIcon" class="text-scratch-orange"><i class="fa-solid fa-circle-check"></i></span>
+            <p id="toastMessage" class="text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- ==================== PARTE 1: INTERFACE PÚBLICA DO SITE ==================== -->
+    <div id="public-interface" class="block">
+        
+        <!-- HEADER / MENU SUPERIOR -->
+        <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 px-4 py-4 md:px-8">
+            <div class="max-w-7xl mx-auto glass-panel rounded-full px-6 py-3 flex items-center justify-between shadow-premium">
+                <!-- LOGO -->
+                <a href="#inicio" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-full bg-scratch-orange flex items-center justify-center text-white font-bold text-xl shadow-glow transition-transform duration-300 group-hover:rotate-12">
+                        <span class="text-base">S</span>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-slate-900 dark:text-white tracking-tight text-base md:text-lg">FETEC <span class="text-scratch-orange">Scratch</span></span>
+                        <span class="block text-[10px] font-semibold text-scratch-blue tracking-widest uppercase leading-none">Temporada 2026</span>
+                    </div>
+                </a>
+
+                <!-- NAVEGAÇÃO DESKTOP -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="#inicio" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-scratch-orange transition-colors">Início</a>
+                    <a href="#busca" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-scratch-orange transition-colors">Jogos</a>
+                    <a href="#destaque" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-scratch-orange transition-colors">Destaques</a>
+                    <a href="#sobre" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-scratch-orange transition-colors">Sobre</a>
+                    <a href="#contato" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-scratch-orange transition-colors">Contato</a>
+                </nav>
+
+                <!-- AÇÕES E TEMA -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Botão de Favoritos -->
+                    <button onclick="toggleFavSidebar()" class="relative p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Ver Favoritos">
+                        <i class="fa-regular fa-heart text-lg"></i>
+                        <span id="favBadge" class="absolute -top-1 -right-1 w-5 h-5 bg-scratch-orange text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white hidden">0</span>
+                    </button>
+
+                    <!-- Toggle de Modo Escuro -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Alternar Cor">
+                        <i id="themeIcon" class="fa-regular fa-moon text-lg"></i>
+                    </button>
+
+                    <!-- Atalho de Login Admin (Chave Premium) -->
+                    <button onclick="openLoginModal()" class="p-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-scratch-orange dark:hover:bg-scratch-orange hover:text-white transition-all shadow-sm" title="Painel de Controle Admin">
+                        <i class="fa-solid fa-key text-xs"></i>
+                    </button>
+
+                    <a href="#busca" class="hidden lg:inline-flex items-center justify-center bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-scratch-orange dark:hover:bg-scratch-orange hover:text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-all shadow-md">
+                        Explorar Catálogo
+                    </a>
+
+                    <!-- MENU MOBILE -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-slate-600 dark:text-slate-300 focus:outline-none">
+                        <i class="fa-solid fa-bars-staggered text-xl" id="menuIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MENU LATERAL MOBILE -->
+            <div id="mobileMenu" class="hidden mt-3 mx-2 glass-panel rounded-3xl p-6 shadow-2xl flex flex-col gap-4 md:hidden border border-slate-200 dark:border-slate-800">
+                <a href="#inicio" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-scratch-orange font-medium">Início</a>
+                <a href="#busca" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-scratch-orange font-medium">Jogos</a>
+                <a href="#destaque" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-scratch-orange font-medium">Destaques</a>
+                <a href="#sobre" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-scratch-orange font-medium">Sobre</a>
+                <a href="#contato" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-scratch-orange font-medium">Contato</a>
+                <hr class="border-slate-100 dark:border-slate-800 my-1">
+                <button onclick="openLoginModal(); toggleMobileMenu();" class="w-full bg-slate-900 dark:bg-slate-800 text-white py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock text-scratch-orange"></i> Área Administrativa
+                </button>
+            </div>
+        </header>
+
+        <!-- FAVORITOS SIDEBAR -->
+        <div id="favSidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-2xl z-50 transform translate-x-full transition-transform duration-500 flex flex-col border-l border-slate-100 dark:border-slate-800">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-850">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-heart text-scratch-orange"></i>
+                    <h3 class="font-bold text-slate-800 dark:text-white text-lg">Seus Favoritos <span id="favCountSide">(0)</span></h3>
+                </div>
+                <button onclick="toggleFavSidebar()" class="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full">
+                    <i class="fa-solid fa-xmark text-slate-600 dark:text-slate-300"></i>
+                </button>
+            </div>
+            <div id="favList" class="flex-1 overflow-y-auto p-6 space-y-4 no-scrollbar">
+                <!-- Preenchido dinamicamente via JS -->
+            </div>
+            <div class="p-6 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="clearAllFavorites()" class="w-full py-3 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl text-sm">
+                    Limpar Todos
+                </button>
+            </div>
+        </div>
+
+        <!-- HERO SECTION -->
+        <section id="inicio" class="pt-32 pb-20 px-4 md:px-8 max-w-7xl mx-auto min-h-screen flex flex-col justify-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-8 text-center lg:text-left reveal-element active">
+                    <div class="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-950/20 border border-orange-200/50 rounded-full px-4 py-1.5 shadow-sm">
+                        <span class="w-2.5 h-2.5 bg-scratch-orange rounded-full animate-ping"></span>
+                        <span class="text-xs font-bold text-scratch-orange tracking-wide uppercase">Temporada 2026 Aberta</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+                        Plataforma de <br class="hidden sm:inline">
+                        <span class="bg-gradient-to-r from-scratch-orange to-amber-500 bg-clip-text text-transparent">Jogos Scratch</span>
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                        Explore projetos interativos criados com dedicação por alunos de diversas escolas através da programação baseada em blocos lógicos. Descubra, jogue e inspire-se!
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#destaque" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-scratch-orange text-white hover:bg-scratch-orangeHover font-bold px-8 py-4 rounded-2xl transition-all shadow-glow animate-pulse">
+                            <i class="fa-solid fa-play"></i> Jogar Agora
+                        </a>
+                        <a href="#busca" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 font-bold px-8 py-4 rounded-2xl transition-all border border-slate-200 dark:border-slate-700 shadow-premium">
+                            Ver Projetos
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative reveal-element active">
+                    <div class="relative glass-card rounded-[32px] p-6 shadow-2xl border border-white/60 overflow-hidden group">
+                        <div class="relative h-72 md:h-80 w-full rounded-2xl overflow-hidden bg-gradient-to-tr from-slate-900 to-slate-800 flex items-center justify-center">
+                            <div class="relative z-10 text-center animate-float">
+                                <svg class="w-40 h-40 mx-auto drop-shadow-glow" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M50 70 L30 30 L70 50 Z" fill="#FF8C1A" stroke="#E57B10" stroke-width="4"/>
+                                    <path d="M150 70 L170 30 L130 50 Z" fill="#FF8C1A" stroke="#E57B10" stroke-width="4"/>
+                                    <circle cx="100" cy="100" r="60" fill="#FF8C1A" stroke="#E57B10" stroke-width="4"/>
+                                    <path d="M50 120 C 50 140, 80 150, 100 135 C 120 150, 150 140, 150 120 Z" fill="#FFFFFF" />
+                                    <circle cx="75" cy="85" r="18" fill="white" stroke="#E57B10" stroke-width="2"/>
+                                    <circle cx="75" cy="85" r="8" fill="#4D9FFF" />
+                                    <circle cx="125" cy="85" r="18" fill="white" stroke="#E57B10" stroke-width="2"/>
+                                    <circle cx="125" cy="85" r="8" fill="#4D9FFF" />
+                                    <polygon points="100,105 94,98 106,98" fill="#D84B16" />
+                                    <path d="M85 115 Q100 130 115 115" stroke="#D84B16" stroke-width="4" fill="none"/>
+                                </svg>
+                                <span class="block mt-4 text-xs font-mono text-scratch-blue font-bold">&lt; Scratch Cat 2026 /&gt;</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div class="bg-white/80 dark:bg-slate-800/80 p-4 rounded-2xl text-center">
+                                <span class="text-scratch-orange text-2xl font-extrabold" id="hero-projects-count">15+</span>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Projetos</span>
+                            </div>
+                            <div class="bg-white/80 dark:bg-slate-800/80 p-4 rounded-2xl text-center">
+                                <span class="text-scratch-blue text-2xl font-extrabold" id="hero-students-count">1200+</span>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Alunos</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- BUSCA E FILTROS INTELIGENTES -->
+        <section id="busca-inteligente" class="py-12 px-4 md:px-8 max-w-7xl mx-auto reveal-element active">
+            <div class="glass-panel rounded-[32px] p-8 md:p-12 shadow-premium border border-white/40 dark:border-slate-800/40 relative overflow-hidden">
+                <!-- Background Decoration -->
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-scratch-orange/5 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-scratch-blue/5 rounded-full blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="text-center max-w-2xl mx-auto mb-10">
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-4 tracking-tight">
+                            Busca e <span class="text-scratch-orange">Filtros Inteligentes</span>
+                        </h2>
+                        <p class="text-slate-600 dark:text-slate-400 font-medium">
+                            Encontre jogos criados por alunos, classificados por lógica e categoria.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
+                        <!-- Barra de Busca -->
+                        <div class="relative flex-1 group">
+                            <span class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-scratch-orange transition-colors">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="searchInput" oninput="filterGames()" 
+                                placeholder="Buscar jogos por nome, autor ou palavra-chave" 
+                                class="w-full pl-14 pr-6 py-5 rounded-2xl border-2 border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 focus:outline-none focus:border-scratch-orange dark:focus:border-scratch-orange transition-all text-sm font-medium dark:text-slate-100 shadow-sm">
+                        </div>
+                        
+                        <!-- Botão Me Surpreenda -->
+                        <button onclick="surpriseMe()" class="px-8 py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl font-bold text-sm hover:bg-scratch-orange dark:hover:bg-scratch-orange hover:text-white transition-all shadow-lg flex items-center justify-center gap-2 whitespace-nowrap group">
+                            <i class="fa-solid fa-wand-magic-sparkles group-hover:rotate-12 transition-transform"></i>
+                            ME SURPREENDA
+                        </button>
+                    </div>
+
+                    <!-- Chips de Categorias -->
+                    <div class="mt-10">
+                        <div class="flex flex-wrap justify-center gap-3" id="categoryFilters">
+                            <!-- Inserido via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DESTAQUE -->
+        <section id="destaque" class="py-12 px-4 md:px-8 max-w-7xl mx-auto reveal-element">
+            <div class="flex items-center gap-2 mb-8">
+                <span class="text-scratch-orange text-lg"><i class="fa-solid fa-star"></i></span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">Jogo em Destaque</h2>
+            </div>
+            <div class="glass-card rounded-[32px] p-6 md:p-8 shadow-xl border border-white flex flex-col lg:flex-row gap-8 items-center" id="featuredGameCard"></div>
+        </section>
+
+        <!-- CATÁLOGO -->
+        <section class="py-12 px-4 md:px-8 max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">Explorar Catálogo de Jogos</h2>
+                <span id="resultsCount" class="text-sm font-semibold text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">Exibindo 15 jogos</span>
+            </div>
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- SOBRE -->
+        <section id="sobre" class="py-16 px-4 md:px-8 max-w-7xl mx-auto reveal-element">
+            <div class="flex flex-col max-w-3xl mx-auto">
+                <!-- Card de Destaque / Selo -->
+                <div class="self-center bg-white dark:bg-slate-800 p-8 rounded-[32px] shadow-xl flex flex-col items-center justify-center mb-10 w-56 border border-slate-100 dark:border-slate-800">
+                    <div class="w-20 h-20 rounded-full bg-scratch-orange flex items-center justify-center text-white text-4xl mb-4 shadow-glow">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-800 dark:text-white text-base whitespace-nowrap">FETEC Scratch</h4>
+                    <p class="text-xs text-slate-400 mt-1 whitespace-nowrap">Selo Educacional 2026</p>
+                </div>
+                
+                <h3 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-6 tracking-tight text-left">Sobre o Projeto</h3>
+                
+                <p class="text-slate-600 dark:text-slate-300 text-sm md:text-base leading-relaxed mb-10 text-left">
+                    A plataforma FETEC Scratch 2026 é um espaço dedicado à divulgação dos projetos desenvolvidos pelos estudantes através da programação criativa utilizando o Scratch. O projeto incentiva a criatividade, o pensamento computacional, a resolução de problemas e o aprendizado tecnológico por meio da criação de jogos e experiências interativas.
+                </p>
+
+                <!-- Cards Informativos -->
+                <div class="grid grid-cols-2 gap-4 w-full">
+                    <div class="bg-white dark:bg-slate-800 py-5 px-4 rounded-2xl text-center font-bold text-slate-800 dark:text-white text-sm shadow-sm border border-slate-100 dark:border-slate-700 transition-all hover:-translate-y-1">
+                        Criatividade
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 py-5 px-4 rounded-2xl text-center font-bold text-slate-800 dark:text-white text-sm shadow-sm border border-slate-100 dark:border-slate-700 transition-all hover:-translate-y-1">
+                        Tecnologia
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 py-5 px-4 rounded-2xl text-center font-bold text-slate-800 dark:text-white text-sm shadow-sm border border-slate-100 dark:border-slate-700 transition-all hover:-translate-y-1">
+                        Educação
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 py-5 px-4 rounded-2xl text-center font-bold text-slate-800 dark:text-white text-sm shadow-sm border border-slate-100 dark:border-slate-700 transition-all hover:-translate-y-1">
+                        Inovação
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTATO -->
+        <section id="contato" class="py-16 px-4 md:px-8 max-w-7xl mx-auto reveal-element">
+            <div class="max-w-2xl mx-auto">
+                <!-- Informações de Contato -->
+                <div class="glass-panel rounded-[32px] p-8 md:p-10 flex flex-col justify-between shadow-premium relative overflow-hidden group">
+                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-scratch-orange/10 rounded-full blur-3xl transition-all"></div>
+                    <div class="relative z-10 space-y-6 text-slate-900 dark:text-white">
+                        <span class="text-xs font-bold tracking-widest text-scratch-orange uppercase">Suporte e Dúvidas</span>
+                        <h3 class="text-3xl md:text-4xl font-black leading-tight">Entre em contato com nossa equipe</h3>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                            Possui dúvidas, sugestões ou deseja obter mais informações sobre a plataforma FETEC Scratch 2026? Nossa equipe está pronta para ajudar.
+                        </p>
+                        
+                        <div class="space-y-4 pt-4">
+                            <div class="flex items-center gap-4">
+                                <div class="text-scratch-orange text-lg w-6 text-center">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">secretaria@fatecitapetininga.edu.br</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="text-scratch-orange text-lg w-6 text-center">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </div>
+                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">(15) 3273-8002</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 mt-10">
+                        <a href="https://wa.link/ixwke3" target="_blank" rel="noopener noreferrer" class="w-full py-4 bg-scratch-orange text-white hover:bg-scratch-orangeHover font-bold rounded-2xl text-sm transition-all shadow-glow flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-xl"></i> Falar no WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="mt-12 border-t border-slate-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70">
+            <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <span class="font-extrabold text-slate-800 dark:text-white">FETEC <span class="text-scratch-orange">Scratch</span></span>
+                <div class="flex gap-4 text-xs font-semibold text-slate-500">
+                    <a href="javascript:openLoginModal()" class="text-scratch-orange hover:underline">Área Administrativa</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- ==================== PARTE 2: LOGIN MODAL ==================== -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-2xl relative text-slate-900 dark:text-white">
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 rounded-xl bg-scratch-orange flex items-center justify-center mx-auto mb-3 text-white text-xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-xl font-extrabold">Acesso Administrativo Seguro</h3>
+                <p class="text-xs text-slate-400 mt-2">Faça login com suas credenciais do Supabase</p>
+            </div>
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-2">E-mail</label>
+                    <input type="email" id="loginEmail" required placeholder="seu@email.com" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl py-3 px-4 text-xs focus:outline-none focus:ring-2 focus:ring-scratch-orange text-slate-850 dark:text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Senha</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl py-3 px-4 text-xs focus:outline-none focus:ring-2 focus:ring-scratch-orange text-slate-850 dark:text-slate-100">
+                </div>
+                <button type="submit" id="loginBtn" class="w-full py-3 bg-scratch-orange text-white font-bold rounded-xl text-xs hover:bg-scratch-orangeHover transition-colors">
+                    Acessar Painel Admin
+                </button>
+                <p class="text-center text-[10px] text-slate-400">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Autenticação segura via Supabase
+                </p>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== PARTE 3: INTERFACE DO PAINEL ADMIN PREMIUM (SaaS) ==================== -->
+    <div id="admin-interface" class="hidden min-h-screen flex bg-slate-50 dark:bg-slate-950">
+        
+        <!-- SIDEBAR SLIDE-IN (DESLIZANTE PARA MOBILE - 80% LARGURA) -->
+        <aside id="adminSidebar" class="fixed inset-y-0 left-0 w-[80%] sm:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col justify-between border-r border-slate-800 z-50 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300">
+            <div>
+                <div class="p-5 flex items-center justify-between border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded bg-scratch-orange flex items-center justify-center text-white font-bold text-base shadow-glow">S</div>
+                        <span class="font-extrabold text-white text-sm">FETEC <span class="text-scratch-orange">Admin</span></span>
+                    </div>
+                    <button onclick="toggleAdminSidebar()" class="md:hidden text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <nav class="p-3 space-y-1 overflow-y-auto max-h-[75vh] no-scrollbar">
+                    <a href="javascript:showAdminPage('dashboard')" id="nav-admin-dashboard" class="nav-admin-item active flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-scratch-orange text-white">
+                        <i class="fa-solid fa-house w-4 text-center"></i> Dashboard
+                    </a>
+                    <a href="javascript:showAdminPage('jogos')" id="nav-admin-jogos" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-gamepad w-4 text-center"></i> Jogos
+                    </a>
+                    <a href="javascript:showAdminPage('alunos')" id="nav-admin-alunos" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-user-graduate w-4 text-center"></i> Alunos
+                    </a>
+                    <a href="javascript:showAdminPage('escolas')" id="nav-admin-escolas" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-school w-4 text-center"></i> Escolas
+                    </a>
+                    <a href="javascript:showAdminPage('professores')" id="nav-admin-professores" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-chalkboard-user w-4 text-center"></i> Professores
+                    </a>
+                    <a href="javascript:showAdminPage('moderacao')" id="nav-admin-moderacao" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-shield-halved w-4 text-center"></i> Moderação
+                    </a>
+                    <a href="javascript:showAdminPage('relatorios')" id="nav-admin-relatorios" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i> Relatórios
+                    </a>
+                    <a href="javascript:showAdminPage('arquivos')" id="nav-admin-arquivos" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-folder w-4 text-center"></i> Arquivos
+                    </a>
+                    <a href="javascript:showAdminPage('configuracoes')" id="nav-admin-configuracoes" class="nav-admin-item flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-sliders w-4 text-center"></i> Configurações
+                    </a>
+                    <a href="javascript:exitAdmin()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-red-400 hover:bg-red-950/20">
+                        <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Sair do Admin
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="p-4 border-t border-slate-800 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-scratch-orange flex items-center justify-center font-bold text-white text-xs">BS</div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-white truncate">Beatriz Silveira</p>
+                    <p class="text-[9px] text-slate-500">Super Admin</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sidebar Overlay para fechamento de segurança com toque -->
+        <div id="adminSidebarOverlay" onclick="toggleAdminSidebar()" class="fixed inset-0 bg-slate-950/70 z-40 hidden md:hidden"></div>
+
+        <!-- WORKSPACE PRINCIPAL -->
+        <main class="flex-1 min-w-0 flex flex-col max-h-screen overflow-y-auto no-scrollbar">
+            
+            <!-- TOPBAR ADMIN -->
+            <header class="glass-panel sticky top-0 z-30 px-4 md:px-8 py-4 flex items-center justify-between shadow-premium gap-4">
+                <div class="flex items-center gap-3 flex-1">
+                    <button onclick="toggleAdminSidebar()" class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl md:hidden text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <!-- Busca Global Fixa e Instantânea -->
+                    <div class="relative w-full max-w-xs sm:max-w-md">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                        <input type="text" id="adminGlobalSearch" oninput="handleGlobalSearch()" placeholder="Pesquisa instantânea..." class="w-full bg-slate-100 dark:bg-slate-800/80 rounded-full py-2 pl-9 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-scratch-orange text-slate-850 dark:text-slate-100">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Alternador Rápido de Tema Claro/Escuro -->
+                    <button onclick="toggleTheme()" class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-600 dark:text-slate-300" title="Claro/Escuro">
+                        <i class="fa-solid fa-circle-half-stroke text-xs"></i>
+                    </button>
+                    <!-- Indicador Notificações -->
+                    <div class="relative">
+                        <span class="absolute -top-1 -right-1 bg-scratch-orange text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+                        <button class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl"><i class="fa-regular fa-bell text-xs"></i></button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- WORKSPACE CONTAINER -->
+            <div class="p-4 md:p-8 space-y-6" id="adminWorkspace">
+
+                <!-- SUB-PÁGINA 1: DASHBOARD ANALYTICS -->
+                <div id="admin-page-dashboard" class="space-y-6">
+                    
+                    <!-- Nível de Acesso e Cargo Corporativo -->
+                    <div class="p-4 bg-slate-900 text-white rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h4 class="font-extrabold text-sm">Painel de Monitoramento Geral</h4>
+                            <p class="text-[10px] text-slate-400">Ambiente de supervisão FETEC Scratch 2026.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold text-slate-400">Nível de Acesso:</span>
+                            <select id="userAccessRole" onchange="changeAccessRole()" class="bg-slate-800 text-white border-none rounded-lg text-[10px] font-bold px-3 py-1.5 focus:outline-none">
+                                <option value="Admin">Administrador</option>
+                                <option value="Moderador">Moderador</option>
+                                <option value="Professor">Professor</option>
+                                <option value="Aluno">Aluno</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- CARDS DE ESTATÍSTICAS CORRIGIDOS (1 ou 2 por linha no Mobile) -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between h-28">
+                            <span class="text-[9px] uppercase font-extrabold text-slate-400 tracking-wider">Jogos Ativos</span>
+                            <span class="block text-2xl font-black text-slate-800 dark:text-white" id="stat-active-games">0</span>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between h-28">
+                            <span class="text-[9px] uppercase font-extrabold text-slate-400 tracking-wider">Favoritos Totais</span>
+                            <span class="block text-2xl font-black text-scratch-orange" id="stat-favs">0</span>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between h-28">
+                            <span class="text-[9px] uppercase font-extrabold text-slate-400 tracking-wider">Jogadas Totais</span>
+                            <span class="block text-2xl font-black text-scratch-blue" id="stat-plays-count">45.000</span>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between h-28">
+                            <span class="text-[9px] uppercase font-extrabold text-slate-400 tracking-wider">Pendentes</span>
+                            <span class="block text-2xl font-black text-red-500" id="stat-pending">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos Responsivos e Categorias -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Categorias -->
+                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">
+                            <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-400">Categorias de Projetos</h4>
+                            <div class="space-y-4" id="categoriesAnalytics">
+                                <!-- Gerado via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Painel de Saúde da Plataforma -->
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-3">
+                            <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-400">Saúde do Sistema</h4>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-850 rounded-xl">
+                                    <span>Servidor Geral</span>
+                                    <span class="text-emerald-500 font-bold"><i class="fa-solid fa-circle text-[9px] mr-1.5"></i>Online</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-850 rounded-xl">
+                                    <span>Banco de Dados</span>
+                                    <span class="text-emerald-500 font-bold"><i class="fa-solid fa-circle text-[9px] mr-1.5"></i>Online</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-850 rounded-xl">
+                                    <span>Upload de Projetos</span>
+                                    <span class="text-emerald-500 font-bold"><i class="fa-solid fa-circle text-[9px] mr-1.5"></i>Online</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Central de Atividades Recentes -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                        <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-4">Atividades Recentes</h4>
+                        <div class="space-y-3" id="adminRecentActivities">
+                            <!-- Gerado via JS -->
+                        </div>
+                    </div>
+
+                    <!-- TESTE AUTOMÁTICO DE RESPONSIVIDADE INTERNO -->
+                    <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"><i class="fa-solid fa-mobile-screen mr-1.5"></i> Teste Rápido de Resolução</span>
+                        <div class="flex gap-2">
+                            <button onclick="testResolution('Mobile')" class="bg-white dark:bg-slate-900 text-[10px] font-bold px-3 py-1.5 rounded-lg border">Mobile (iPhone)</button>
+                            <button onclick="testResolution('Tablet')" class="bg-white dark:bg-slate-900 text-[10px] font-bold px-3 py-1.5 rounded-lg border">Tablet</button>
+                            <button onclick="testResolution('Desktop')" class="bg-white dark:bg-slate-900 text-[10px] font-bold px-3 py-1.5 rounded-lg border">Desktop</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-PÁGINA 2: JOGOS -->
+                <div id="admin-page-jogos" class="space-y-6 hidden">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-extrabold text-sm">Controle de Jogos</h4>
+                        <button onclick="openNewGameForm()" class="bg-scratch-orange text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md">
+                            Cadastrar Jogo
+                        </button>
+                    </div>
+                    <div id="adminGamesListContainer" class="space-y-4"></div>
+                </div>
+
+                <!-- SUB-PÁGINA 3: ALUNOS -->
+                <div id="admin-page-alunos" class="space-y-6 hidden">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-extrabold text-sm">Cadastro de Alunos</h4>
+                        <button onclick="openNewStudentForm()" class="bg-scratch-orange text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md">
+                            Cadastrar Aluno
+                        </button>
+                    </div>
+                    <div id="adminStudentsListContainer" class="space-y-4"></div>
+                </div>
+
+                <!-- SUB-PÁGINA 4: ESCOLAS -->
+                <div id="admin-page-escolas" class="space-y-6 hidden">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-extrabold text-sm">Escolas Credenciadas</h4>
+                        <button onclick="openNewSchoolForm()" class="bg-scratch-orange text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md">
+                            Cadastrar Escola
+                        </button>
+                    </div>
+                    <div id="adminSchoolsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- SUB-PÁGINA 5: PROFESSORES -->
+                <div id="admin-page-professores" class="space-y-6 hidden">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-extrabold text-sm">Professores Orientadores</h4>
+                        <button onclick="openNewProfessorForm()" class="bg-scratch-orange text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md">
+                            Cadastrar Professor
+                        </button>
+                    </div>
+                    <div id="adminProfessorsListContainer" class="space-y-4"></div>
+                </div>
+
+                <!-- SUB-PÁGINA 6: MODERAÇÃO -->
+                <div id="admin-page-moderacao" class="space-y-6 hidden">
+                    <h4 class="font-extrabold text-sm">Fila de Moderação</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="moderationList"></div>
+                </div>
+
+                <!-- SUB-PÁGINA 7: RELATÓRIOS -->
+                <div id="admin-page-relatorios" class="space-y-6 hidden">
+                    <h4 class="font-extrabold text-sm">Central de Relatórios</h4>
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">
+                        <p class="text-xs text-slate-500">Gere arquivos consolidados sobre atividades da plataforma.</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="exportData('PDF')" class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-bold text-center"><i class="fa-solid fa-file-pdf block text-lg mb-1 text-red-500"></i> PDF</button>
+                            <button onclick="exportData('Excel')" class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-bold text-center"><i class="fa-solid fa-file-excel block text-lg mb-1 text-emerald-500"></i> Excel</button>
+                            <button onclick="exportData('CSV')" class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-bold text-center"><i class="fa-solid fa-file-csv block text-lg mb-1 text-blue-500"></i> CSV</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-PÁGINA 8: ARQUIVOS -->
+                <div id="admin-page-arquivos" class="space-y-6 hidden">
+                    <h4 class="font-extrabold text-sm">Biblioteca de Mídia</h4>
+                    <div class="glass-panel p-6 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center text-center cursor-pointer" ondragover="event.preventDefault()" ondrop="handleFileDrop(event)">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-scratch-orange animate-bounce mb-3"></i>
+                        <p class="text-xs font-bold">Arraste e solte arquivos de mídia para upload rápido</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="adminMediaLibrary"></div>
+                </div>
+
+                <!-- SUB-PÁGINA 9: CONFIGURAÇÕES -->
+                <div id="admin-page-configuracoes" class="space-y-6 hidden">
+                    <h4 class="font-extrabold text-sm">Configurações Gerais</h4>
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                        <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Nome do Portal</label>
+                                <input type="text" id="cfgSystemName" required value="FETEC Scratch 2026" class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-4 py-2.5 text-xs focus:outline-none text-slate-800 dark:text-slate-100">
+                            </div>
+                            <button type="submit" class="bg-scratch-orange text-white text-xs font-bold px-6 py-2.5 rounded-xl">Salvar Ajustes</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ==================== PARTE 4: MODAIS DE CADASTRO E GAMEPLAY ==================== -->
+    <div id="genericFormModal" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeGenericFormModal()"></div>
+        <div class="relative glass-panel rounded-[32px] w-full max-w-md shadow-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+                <h4 class="font-extrabold text-sm" id="genericFormTitle">Título</h4>
+                <button onclick="closeGenericFormModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="genericForm" onsubmit="handleGenericSubmit(event)" class="space-y-4">
+                <input type="hidden" id="genericFormType">
+                <div id="genericFormFields" class="space-y-3"></div>
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+                    <button type="button" onclick="closeGenericFormModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-scratch-orange text-white rounded-lg text-xs font-bold">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DO GAMEPLAY -->
+    <div id="gameModal" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm" onclick="closeGameModal()"></div>
+        <div class="relative glass-panel rounded-[32px] w-full max-w-4xl shadow-2xl overflow-hidden border border-white flex flex-col md:flex-row max-h-[90vh]">
+            <div class="w-full md:w-3/5 bg-slate-950 p-4 flex flex-col justify-between items-center relative aspect-video md:aspect-auto md:h-full min-h-[300px]">
+                <div class="w-full flex justify-between items-center text-white pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-red-500 rounded-full cursor-pointer" onclick="stopDemoGame()"></span>
+                        <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full cursor-pointer" onclick="startDemoGame()"></span>
+                    </div>
+                    <span class="text-[10px] font-mono text-scratch-orange">SCRATCH EMULATOR</span>
+                </div>
+                <div class="flex-1 w-full flex flex-col items-center justify-center text-white relative rounded-xl border border-white/5 bg-gradient-to-tr from-slate-900 via-slate-950 to-slate-900">
+                    <div id="interactiveCanvasContainer" class="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                        <i class="fa-solid fa-gamepad text-5xl text-scratch-orange animate-bounce mb-3"></i>
+                        <p class="text-sm font-bold" id="modalGameScreenTitle">Carregando...</p>
+                        <button onclick="runSimulation()" class="mt-4 bg-scratch-orange text-white text-xs font-bold px-6 py-2 rounded-full">Iniciar</button>
+                    </div>
+                    <div id="activeGameCanvas" class="hidden w-full h-full p-6 flex flex-col justify-between text-white">
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2">
+                            <span class="text-xs font-bold text-scratch-blue">Player Ativo</span>
+                            <span class="text-xs font-bold bg-white/10 px-2.5 py-1 rounded-full">Score: <span id="gameScore">0</span></span>
+                        </div>
+                        <div class="flex-1 relative" id="gameArea">
+                            <div id="gameTarget" onclick="hitTarget()" class="absolute w-12 h-12 bg-scratch-orange hover:bg-amber-500 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300" style="top: 40%; left: 45%;">
+                                <i class="fa-solid fa-ghost text-white text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full md:w-2/5 p-6 bg-white dark:bg-slate-900 overflow-y-auto no-scrollbar flex flex-col justify-between">
+                <div class="space-y-4">
+                    <span id="modalGameCategory" class="bg-scratch-blue/10 text-scratch-blue text-xs font-bold px-2.5 py-1 rounded-full uppercase">Categoria</span>
+                    <h3 id="modalGameName" class="text-xl font-black text-slate-900 dark:text-white">Nome</h3>
+                    <p id="modalGameDesc" class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm"></p>
+                    <p id="modalGameAuthor" class="text-xs text-slate-400"></p>
+                </div>
+                <button onclick="closeGameModal()" class="w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold mt-4">Fechar Janela</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CADASTRO DE JOGO -->
+    <div id="gameFormModal" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeGameFormModal()"></div>
+        <div class="relative glass-panel rounded-[32px] w-full max-w-xl shadow-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center pb-3 border-b mb-4">
+                <h4 class="font-extrabold text-sm" id="gameFormTitle">Cadastrar Jogo</h4>
+                <button onclick="closeGameFormModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleGameFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="formGameId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-1">Título *</label>
+                        <input type="text" id="formGameName" required class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-1">Categoria *</label>
+                        <select id="formGameCategory" required class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none cursor-pointer dark:text-slate-100">
+                            <option value="Aventura">Aventura</option>
+                            <option value="Quiz">Quiz</option>
+                            <option value="Música">Música</option>
+                            <option value="Ciências">Ciências</option>
+                            <option value="Estratégia">Estratégia</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-1">Aluno *</label>
+                        <input type="text" id="formGameAuthor" required class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-1">Escola *</label>
+                        <input type="text" id="formGameSchool" required class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none dark:text-slate-100">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-1">Turma *</label>
+                        <input type="text" id="formGameClass" required class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-1">Miniatura URL</label>
+                        <input type="url" id="formGameUrl" class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none dark:text-slate-100">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase mb-1">Resumo das Regras lógicas</label>
+                    <textarea id="formGameDesc" rows="3" class="w-full bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-xs focus:outline-none resize-none dark:text-slate-100"></textarea>
+                </div>
+                <div class="pt-3 border-t flex justify-end gap-2">
+                    <button type="button" onclick="closeGameFormModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-xs font-bold rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-scratch-orange text-white text-xs font-bold rounded-lg">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== PARTE 5: CODIFICAÇÃO DE DADOS E EVENTOS ==================== -->
+    <!-- Importar Supabase e operações -->
+    <script type="module">
+        import { supabase, checkSupabaseConnection, loginAdmin, logoutAdmin } from './supabase.js';
+        import * as dbOps from './supabase-operations.js';
+
+        // Unificar tudo em window.db para que script.js acesse normalmente
+        window.db = {
+            ...dbOps,
+            supabase,
+            loginAdmin,
+            logoutAdmin
+        };
+
+        checkSupabaseConnection();
+    </script>
+    
+    <!-- Script principal da aplicação -->
+    <script src="script.js"></script>
+</body>
+</html>
